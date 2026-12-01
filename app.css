@@ -75,6 +75,7 @@ input.ltr { text-align: right; }
 .alert { background: var(--danger-bg); color: var(--danger); border-radius: 12px; padding: 12px 14px; font-weight: 500; }
 .notice { background: var(--pend-bg); color: var(--pend); border-radius: 12px; padding: 12px 14px; font-weight: 500; }
 .info { background: var(--conf-bg); color: var(--conf); border-radius: 12px; padding: 12px 14px; font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 .check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-weight: 500; }
 .check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }

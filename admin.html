@@ -15,7 +15,7 @@
 <style>
   .login { min-height: 80vh; justify-content: center; }
   .login img { width: 180px; align-self: center; }
-  .pin { font-size: 24px !important; letter-spacing: .4em; text-align: center; direction: ltr; }
+  .pin { font-size: 22px !important; letter-spacing: .2em; text-align: center; direction: ltr; }
   .top { display: flex; align-items: center; gap: 12px; }
   .top img { height: 34px; width: auto; }
   .top h1 { font-family: var(--font-display); }
@@ -108,8 +108,8 @@
   <form class="card" id="loginForm" novalidate>
     <h1>لوحة الحجوزات</h1>
     <div class="field">
-      <label for="pin">الرقم السري</label>
-      <input type="password" id="pin" class="pin" inputmode="numeric" autocomplete="current-password" maxlength="8" enterkeyhint="go">
+      <label for="pin">كلمة السر</label>
+      <input type="password" id="pin" class="pin" autocomplete="current-password" maxlength="32" enterkeyhint="go" autocapitalize="off" spellcheck="false">
     </div>
     <p class="err" id="loginErr" role="alert"></p>
     <button class="btn block" id="loginBtn" type="submit">دخول</button>
@@ -142,9 +142,9 @@
       <button type="button" class="btn sm" id="addManual">+ حجز يدوي</button>
     </div>
     <div class="nav">
-      <button type="button" class="icon-btn" id="prev" aria-label="السابق">›</button>
+      <button type="button" class="icon-btn" id="prev" aria-label="اليوم السابق" title="اليوم السابق"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <h2 id="navTitle"></h2>
-      <button type="button" class="icon-btn" id="next" aria-label="التالي">‹</button>
+      <button type="button" class="icon-btn" id="next" aria-label="اليوم التالي" title="اليوم التالي"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
     <button type="button" class="btn ghost sm" id="todayBtn" hidden>ارجع لليوم</button>
     <div id="manualBox" hidden></div>
@@ -272,7 +272,7 @@
   $('#loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var pin = U.latinDigits($('#pin').value).trim();
-    if (!pin) { $('#loginErr').textContent = 'اكتب الرقم السري'; return; }
+    if (!pin) { $('#loginErr').textContent = 'اكتب كلمة السر'; return; }
     U.busy($('#loginBtn'), true);
     API.post('login', { pin: pin, device: U.store.get('dev') || '' }).then(function (res) {
       state.token = res.token;
@@ -347,6 +347,9 @@
     $$('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === state.mode)); });
     $('#tomorrowBtn').setAttribute('aria-pressed', String(state.remind));
     $('#todayBtn').hidden = state.from === state.today && state.mode === 'day';
+    var unit = state.mode === 'week' ? 'الأسبوع' : 'اليوم';
+    $('#prev').setAttribute('aria-label', unit + ' السابق'); $('#prev').title = unit + ' السابق';
+    $('#next').setAttribute('aria-label', unit + ' التالي'); $('#next').title = unit + ' التالي';
     if (state.mode === 'week') {
       $('#navTitle').textContent = 'من ' + U.dateLabel(r.days[0].date) + ' إلى ' + U.dateLabel(r.days[r.days.length - 1].date);
       $('#schedBody').innerHTML = '<div class="week-grid">' + r.days.map(weekDay).join('') + '</div>';
@@ -834,10 +837,13 @@
       + '<div class="field"><label for="cCat">الفئة</label><input type="text" id="cCat" maxlength="40" placeholder="جيب، بيك أب…"></div></div>'
       + '<button class="btn" type="submit">أضف السيارة</button></form>');
     // PIN
-    html.push('<form class="card" id="pinForm" novalidate><h2>الرقم السري</h2><div class="field"><label for="pOld">الحالي</label><input type="password" id="pOld" class="ltr" inputmode="numeric" maxlength="8"></div>'
-      + '<div class="two"><div class="field"><label for="pNew">الجديد (6 إلى 8 أرقام)</label><input type="password" id="pNew" class="ltr" inputmode="numeric" maxlength="8"></div>'
-      + '<div class="field"><label for="pNew2">تأكيد الجديد</label><input type="password" id="pNew2" class="ltr" inputmode="numeric" maxlength="8"></div></div>'
-      + '<button class="btn" type="submit">غيّر الرقم السري</button></form>');
+    html.push('<form class="card" id="pinForm" novalidate><h2>كلمة السر</h2>'
+      + '<p class="hint">من 6 إلى 32 حرف أو رقم، بالعربي أو الإنجليزي، بدون مسافات. بعد التغيير تنقفل كل الأجهزة الثانية وتحتاج كلمة السر الجديدة.</p>'
+      + '<div class="field"><label for="pOld">كلمة السر الحالية</label><input type="password" id="pOld" class="ltr" maxlength="32" autocomplete="current-password" autocapitalize="off"></div>'
+      + '<div class="two"><div class="field"><label for="pNew">الجديدة</label><input type="password" id="pNew" class="ltr" maxlength="32" autocomplete="new-password" autocapitalize="off"></div>'
+      + '<div class="field"><label for="pNew2">تأكيد الجديدة</label><input type="password" id="pNew2" class="ltr" maxlength="32" autocomplete="new-password" autocapitalize="off"></div></div>'
+      + '<p class="err" id="pinErr" role="alert"></p>'
+      + '<button class="btn" type="submit">غيّر كلمة السر</button></form>');
     $('#settingsBody').innerHTML = html.join('');
     state.allTimes = times;
     blockKind();
@@ -892,10 +898,12 @@
       authed('saveCar', { name: $('#cName').value, category: $('#cCat').value }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انضافت السيارة'); }).catch(fail);
     } else if (f.id === 'pinForm') {
       var p1 = U.latinDigits($('#pNew').value);
-      if (p1 !== U.latinDigits($('#pNew2').value)) { U.toast('الرقمين الجديدين مو متطابقين'); return; }
+      $('#pinErr').textContent = '';
+      if (!/^\S{6,32}$/.test(p1)) { $('#pinErr').textContent = 'كلمة السر لازم تكون من 6 إلى 32 حرف أو رقم، بدون مسافات'; $('#pNew').focus(); return; }
+      if (p1 !== U.latinDigits($('#pNew2').value)) { $('#pinErr').textContent = 'التأكيد مو مطابق لكلمة السر الجديدة'; $('#pNew2').focus(); return; }
       authed('changePin', { old_pin: U.latinDigits($('#pOld').value), new_pin: p1, device: U.store.get('dev') || '' }).then(function (r) {
-        state.token = r.token; saveToken(r.token); f.reset(); U.toast('تغيّر الرقم السري');
-      }).catch(fail);
+        state.token = r.token; saveToken(r.token); f.reset(); U.toast('تغيّرت كلمة السر');
+      }).catch(function (err) { if (err.code !== 'auth') $('#pinErr').textContent = err.message; });
     } else if (f.id === 'svcForm') {
       saveService(f);
     }

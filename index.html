@@ -60,6 +60,12 @@
   .svc-body b { font-weight: 600; }
   .svc-body small { color: var(--muted); font-size: 13px; }
   .svc .price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .svc-group { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; grid-column: 1 / -1; }
+  .svc-group-h { font-weight: 600; padding-inline: 2px; }
+  .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .svc.opt { flex-wrap: wrap; row-gap: 2px; padding: 8px 10px; }
+  .svc.opt .svc-body { flex: 1 1 0; }
+  .svc.opt .price { width: 100%; padding-inline-start: 32px; font-size: 15px; }
   .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
   .day {
     font: inherit; flex: none; scroll-snap-align: start; min-width: 76px; min-height: 64px; border: 1px solid var(--line); border-radius: 12px;
@@ -382,17 +388,43 @@
       var n = by[c].filter(function (s) { return state.picked.indexOf(s.id) >= 0; }).length;
       return '<details class="cat" data-cat="' + U.esc(c) + '"' + (open[c] || n ? ' open' : '') + '><summary><span>' + U.esc(c)
         + (n ? ' <span class="pill st-confirmed">' + n + '</span>' : '') + '</span></summary><div class="cat-body">'
-        + by[c].map(function (s) {
-          var on = state.picked.indexOf(s.id) >= 0;
-          // "هايلكس / نافارا" already names the cars; say "لـ …" only when the option does not.
-          var named = s.cars.length && s.cars.every(function (c) { return s.option.indexOf(c) >= 0; });
-          var sub = [s.option, s.cars.length && !named ? 'لـ ' + s.cars.join('، ') : ''].filter(Boolean).join(' · ');
-          return '<button type="button" class="svc" data-svc="' + s.id + '" aria-pressed="' + on + '"><span class="tick" aria-hidden="true"></span>'
-            + '<span class="svc-body"><b>' + U.esc(s.name) + '</b>' + (sub ? '<small>' + U.esc(sub) + '</small>' : '') + '</span>'
-            + '<span class="price">' + U.range(s.price_from, s.price_to) + ' ريال</span></button>';
+        + groupsOf(by[c]).map(function (g) {
+          if (g.length === 1) return svcRow(g[0]);
+          // One service with options (حبة / حبتان): the name once, the options side by side.
+          return '<div class="svc-group" role="group" aria-label="' + U.esc(g[0].name) + '"><div class="svc-group-h">' + U.esc(g[0].name) + '</div>'
+            + '<div class="opts">' + g.map(svcOpt).join('') + '</div></div>';
         }).join('') + '</div></details>';
     }).join('');
     $('#sh-svc').classList.toggle('ok', state.picked.length > 0);
+  }
+
+  function groupsOf(list) {
+    var out = [];
+    var at = {};
+    list.forEach(function (s) {
+      if (!(s.name in at)) { at[s.name] = out.length; out.push([]); }
+      out[at[s.name]].push(s);
+    });
+    return out;
+  }
+  /** "لـ هايلكس، نافارا" only when the option text does not already name the cars. */
+  function carsNote(s) {
+    var named = s.cars.length && s.cars.every(function (c) { return s.option.indexOf(c) >= 0; });
+    return s.cars.length && !named ? 'لـ ' + s.cars.join('، ') : '';
+  }
+  function svcRow(s) {
+    var on = state.picked.indexOf(s.id) >= 0;
+    var sub = [s.option, carsNote(s)].filter(Boolean).join('، ');
+    return '<button type="button" class="svc" data-svc="' + s.id + '" aria-pressed="' + on + '"><span class="tick" aria-hidden="true"></span>'
+      + '<span class="svc-body"><b>' + U.esc(s.name) + '</b>' + (sub ? '<small>' + U.esc(sub) + '</small>' : '') + '</span>'
+      + '<span class="price">' + U.range(s.price_from, s.price_to) + ' ريال</span></button>';
+  }
+  function svcOpt(s) {
+    var on = state.picked.indexOf(s.id) >= 0;
+    var note = carsNote(s);
+    return '<button type="button" class="svc opt" data-svc="' + s.id + '" aria-pressed="' + on + '"><span class="sr">' + U.esc(s.name) + '، </span>'
+      + '<span class="tick" aria-hidden="true"></span><span class="svc-body"><b>' + U.esc(s.option || s.name) + '</b>' + (note ? '<small>' + U.esc(note) + '</small>' : '') + '</span>'
+      + '<span class="price">' + U.range(s.price_from, s.price_to) + ' ريال</span></button>';
   }
 
   $('#services').addEventListener('click', function (e) {
