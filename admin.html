@@ -326,24 +326,56 @@
   }
 
   /* ================= Schedule ================= */
+  /*
+   * Speed: days are kept in memory. Moving between days shows them at once from memory while a
+   * fresh copy loads; each request brings a window of days around the one shown. After a button
+   * press, the card updates from the server's answer right away and the counts follow a moment later.
+   */
+  var dayCache = {};
+
+  function viewDates() {
+    var n = state.mode === 'week' ? 7 : 1;
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(U.addDays(state.from, i));
+    return out;
+  }
+
   function loadSchedule() {
-    var days = state.mode === 'week' ? 7 : 1;
-    return authed('schedule', { from: state.from, days: days }).then(function (r) {
-      state.sched = r;
+    var from = state.mode === 'week' ? state.from : U.addDays(state.from, -3);
+    var days = state.mode === 'week' ? 7 : 10;
+    if (viewDates().every(function (d) { return dayCache[d]; })) renderSchedule();
+    else if (!state.sched) $('#schedBody').innerHTML = '<div class="sk" style="height:160px"></div>';
+    return authed('schedule', { from: from, days: days }).then(function (r) {
+      r.days.forEach(function (d) { dayCache[d.date] = d; });
+      state.sched = { pending: r.pending, today: r.today };
       state.today = r.today;
-      byId = {};
-      r.days.forEach(function (d) { d.bookings.forEach(function (b) { byId[b.id] = b; }); });
       $('#badge').hidden = !r.pending;
       $('#badge').textContent = r.pending;
       $('#pendingBanner').hidden = !r.pending;
       $('#pendingBanner').textContent = r.pending === 1 ? 'حجز واحد بانتظار العربون' : r.pending + ' حجوزات بانتظار العربون';
-      renderSchedule();
+      if (!state.editing) renderSchedule();
     }).catch(fail);
   }
 
+  /** Put the server's copy of one booking into the cached days (it may have moved to another day). */
+  function patchBooking(b) {
+    if (!b) return;
+    Object.keys(dayCache).forEach(function (k) {
+      dayCache[k].bookings = dayCache[k].bookings.filter(function (x) { return x.id !== b.id; });
+    });
+    var d = dayCache[b.date];
+    if (d) {
+      d.bookings.push(b);
+      d.bookings.sort(function (x, y) { return x.time < y.time ? -1 : x.time > y.time ? 1 : x.id - y.id; });
+    }
+  }
+
   function renderSchedule() {
-    var r = state.sched;
-    if (!r) return;
+    var dates = viewDates();
+    if (!dates.every(function (d) { return dayCache[d]; })) return;
+    var r = { days: dates.map(function (d) { return dayCache[d]; }) };
+    byId = {};
+    Object.keys(dayCache).forEach(function (k) { dayCache[k].bookings.forEach(function (b) { byId[b.id] = b; }); });
     $$('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === state.mode)); });
     $('#tomorrowBtn').setAttribute('aria-pressed', String(state.remind));
     $('#todayBtn').hidden = state.from === state.today && state.mode === 'day';
@@ -507,8 +539,13 @@
     var card = btnEl.closest('[data-bk]');
     var bkId = card && card.getAttribute('data-bk');
     U.busy(btnEl, true);
-    return promise.then(function () { U.toast(msg); return loadSchedule(); }).then(function () { refocus(bkId); })
-      .catch(function (err) { U.busy(btnEl, false); fail(err); });
+    return promise.then(function (res) {
+      patchBooking(res && res.booking);
+      renderSchedule();
+      refocus(bkId);
+      U.toast(msg);
+      loadSchedule().then(function () { refocus(bkId); });
+    }).catch(function (err) { U.busy(btnEl, false); fail(err); });
   }
 
   function askCancel(b, id) {
@@ -588,7 +625,7 @@
       U.busy(sub, true);
       authed('updateBooking', { id: id, changes: { actual_minutes: f.min.value, final_price: f.price.value } })
         .then(function () { return authed('setStatus', { id: id, status: 'done' }); })
-        .then(function () { state.editing = null; U.toast('تم الشغل وانسجل'); return loadSchedule(); })
+        .then(function (res) { state.editing = null; patchBooking(res && res.booking); renderSchedule(); U.toast('تم الشغل وانسجل'); return loadSchedule(); })
         .catch(function (err) { U.busy(sub, false); fail(err); });
       return;
     }
@@ -597,9 +634,11 @@
     var ch = { date: f.date.value, time: f.time.value, car: f.car.value, notes: f.notes.value, deposit: f.deposit.value, final_price: f.final.value, actual_minutes: f.min.value };
     if (ids.slice().sort().join() !== b.service_ids.slice().sort().join()) ch.service_ids = ids;
     U.busy(sub, true);
-    withForce('updateBooking', { id: id, changes: ch }).then(function () {
+    withForce('updateBooking', { id: id, changes: ch }).then(function (res) {
       state.editing = null; U.toast('انحفظ التعديل');
       if (ch.date !== state.from && state.mode === 'day') state.from = ch.date;
+      patchBooking(res && res.booking);
+      renderSchedule();
       return loadSchedule();
     }).catch(function (err) { U.busy(sub, false); fail(err); });
   });
@@ -667,6 +706,8 @@
         box.hidden = true; box.innerHTML = '';
         U.toast('انحفظ الحجز #' + r.booking.id + (r.booking.over_capacity ? ' (فوق السعة)' : ''));
         state.mode = 'day'; state.from = body.date;
+        patchBooking(r.booking);
+        renderSchedule();
         return loadSchedule();
       }).catch(function (err) {
         var s = $('#mSave'); if (s) U.busy(s, false);

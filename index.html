@@ -258,7 +258,7 @@
   var OTHER = '__other__';
   var LAST = 'drb_last';     // {id, phone} of the last booking, to reopen the confirmation
   var ME = 'drb_me';         // remembered name and phone
-  var state = { cat: null, car: '', other: false, picked: [], date: '', time: '', days: null, seq: 0, booking: null, phone: '' };
+  var state = { cat: null, car: '', other: false, picked: [], date: '', time: '', days: null, base: null, seq: 0, booking: null, phone: '' };
   var timers = { avail: null, count: null, poll: null };
 
   /* ---------------- helpers ---------------- */
@@ -283,25 +283,52 @@
   function setErr(id, msg) { $(id).textContent = msg || ''; }
 
   /* ---------------- load ---------------- */
+  /*
+   * Speed: the catalog is kept on the phone and shown at once, then refreshed quietly. Free times
+   * come in one request for the next days (with each day's load), and the page filters them for the
+   * chosen services itself, so picking services never waits for the server. The server still
+   * re-checks everything when the booking is sent.
+   */
+  var CATK = 'drb_cat_v1';
+
   function load() {
+    var cached = U.store.get(CATK);
+    if (cached && Array.isArray(cached.services)) start(cached);
+    fetchBase();
     API.get('catalog').then(function (cat) {
+      U.store.set(CATK, cat);
+      if (!state.cat) return start(cat);
+      if (JSON.stringify(cat) === JSON.stringify(state.cat)) return;
       state.cat = cat;
-      $('#loading').hidden = true;
-      if (cat.tagline) $('#tagline').textContent = cat.tagline;
-      if (cat.map_url) { $('#mapLink').href = cat.map_url; $('#mapLink').hidden = false; }
-      $('#holdMin').textContent = cat.hold_minutes;
-      var me = U.store.get(ME) || {};
-      if (me.name) $('#name').value = me.name;
-      if (me.phone) $('#phone').value = me.phone;
-      var last = U.store.get(LAST);
-      if (last && last.id && last.phone) {
-        openBooking(last.id, last.phone, true);
-      } else showForm();
+      state.picked = state.picked.filter(function (id) { return !!svcById(id); });
+      showCatalogTexts();
+      if (!$('#form').hidden || !$('#closed').hidden) showForm();
     }).catch(function (e) {
+      if (state.cat) return;
       $('#loading').hidden = true;
       $('#loadErr').textContent = e.message;
       $('#loadErr').hidden = false;
     });
+  }
+
+  function showCatalogTexts() {
+    var cat = state.cat;
+    if (cat.tagline) $('#tagline').textContent = cat.tagline;
+    if (cat.map_url) { $('#mapLink').href = cat.map_url; $('#mapLink').hidden = false; }
+    $('#holdMin').textContent = cat.hold_minutes;
+  }
+
+  function start(cat) {
+    state.cat = cat;
+    $('#loading').hidden = true;
+    showCatalogTexts();
+    var me = U.store.get(ME) || {};
+    if (me.name && !$('#name').value) $('#name').value = me.name;
+    if (me.phone && !$('#phone').value) $('#phone').value = me.phone;
+    var last = U.store.get(LAST);
+    if (last && last.id && last.phone) {
+      openBooking(last.id, last.phone, true);
+    } else showForm();
   }
 
   function showForm() {
@@ -489,19 +516,51 @@
   });
 
   /* ---------------- availability ---------------- */
+  /** Free times for a normal job (weight 1) with each day's load; refreshed every 2 minutes. */
+  function fetchBase() {
+    var seq = ++state.seq;
+    return API.post('availability', {}).then(function (r) {
+      if (seq !== state.seq) return;
+      state.base = r.days;
+      if (state.picked.length) recompute();
+    }).catch(function (e) {
+      if (seq !== state.seq || state.base) return;
+      if (state.picked.length) { $('#slotHint').textContent = e.message; $('#slotHint').hidden = false; }
+    });
+  }
+
+  /** The base list filtered for the chosen services: heavier jobs need room in the day's cap, limited services their own times. */
+  function computeDays() {
+    var svcs = picked();
+    var w = 1;
+    svcs.forEach(function (s) { if ((s.weight || 1) > w) w = s.weight; });
+    return state.base.map(function (d) {
+      var fits = typeof d.units !== 'number' || d.units + w <= d.cap;
+      var times = !fits ? [] : d.times.filter(function (t) {
+        return svcs.every(function (s) { return !s.slot_times || !s.slot_times.length || s.slot_times.indexOf(t) >= 0; });
+      });
+      return { date: d.date, label: d.label, closed: d.closed, full: !times.length, times: times };
+    });
+  }
+
   function queueAvailability() {
-    clearTimeout(timers.avail);
     if (!state.picked.length) { state.days = null; renderSlots(); return; }
-    timers.avail = setTimeout(fetchAvailability, 200);
+    if (!state.base) {
+      $('#slotHint').textContent = 'نجيب المواعيد المتاحة…';
+      $('#slotHint').hidden = false;
+      return;
+    }
+    recompute();
   }
 
   function fetchAvailability() {
-    var seq = ++state.seq;
-    $('#slotHint').textContent = 'نجيب المواعيد المتاحة…';
-    $('#slotHint').hidden = false;
-    return API.post('availability', { car: carName(), service_ids: state.picked }).then(function (r) {
-      if (seq !== state.seq) return;
-      state.days = r.days;
+    return fetchBase();
+  }
+
+  function recompute() {
+    if (!state.picked.length) { state.days = null; renderSlots(); return; }
+    state.days = computeDays();
+    (function () {
       var day = state.days.find(function (d) { return d.date === state.date; });
       if (!day || !day.times.length) {
         var first = state.days.find(function (d) { return d.times.length; });
@@ -512,12 +571,16 @@
         if (state.time) U.toast('الموعد اللي اخترته ما عاد متاح، اختر موعد ثاني');
         state.time = '';
       }
-      renderSlots();
-    }).catch(function (e) {
-      if (seq !== state.seq) return;
-      $('#slotHint').textContent = e.message;
-    });
+    })();
+    renderSlots();
   }
+
+  setInterval(function () {
+    if (document.visibilityState === 'visible' && !$('#form').hidden) fetchBase();
+  }, 120000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !$('#form').hidden) fetchBase();
+  });
 
   function renderSlots() {
     var has = !!(state.days && state.picked.length);
