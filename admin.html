@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة الحجوزات · زاوية درب</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Changa:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+  .login { min-height: 80vh; justify-content: center; }
+  .login img { width: 180px; align-self: center; }
+  .pin { font-size: 24px !important; letter-spacing: .4em; text-align: center; direction: ltr; }
+  .top { display: flex; align-items: center; gap: 12px; }
+  .top img { height: 34px; width: auto; }
+  .top h1 { font-family: var(--font-display); }
+  .top h1 { flex: 1; min-width: 0; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .banner { background: var(--pend-bg); color: var(--pend); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+  .nav { display: flex; align-items: center; gap: 8px; }
+  .nav h2 { flex: 1; text-align: center; font-size: 17px; }
+  .daybar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .slot { display: flex; flex-direction: column; gap: 8px; }
+  .load { display: flex; flex-direction: column; gap: 6px; }
+  .load .strip { max-width: 420px; }
+  .slot-t { font-family: var(--font-display); font-size: 18px; }
+  .week-day .strip.mini { width: 96px; }
+  .slot-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; padding-inline: 4px; }
+  .slot-h .cap { font-size: 14px; color: var(--muted); font-weight: 500; }
+  .slot-h .cap.full { color: var(--danger); }
+  .free { border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .bk { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .bk.s-pending_deposit { box-shadow: inset -4px 0 0 var(--pend); }
+  .bk.s-confirmed { box-shadow: inset -4px 0 0 var(--conf); }
+  .bk.s-arrived { box-shadow: inset -4px 0 0 var(--arr); }
+  .bk.s-done { box-shadow: inset -4px 0 0 var(--done); }
+  .bk.dim { opacity: .62; }
+  .bk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .bk-top strong { font-family: var(--font-display); font-size: 16px; }
+  .bk-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--muted); align-items: center; }
+  .bk-svc { font-size: 15px; }
+  .bk-money { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  .bk-money b { font-variant-numeric: tabular-nums; }
+  .bk-money .kv { white-space: nowrap; }
+  .bk-note { font-size: 14px; background: var(--surface-2); border-radius: 10px; padding: 6px 10px; white-space: pre-wrap; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .editor { border: 1px solid var(--accent); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .picker { border: 1px solid var(--line); border-radius: 12px; max-height: 300px; overflow: auto; padding: 6px 10px; background: var(--surface); }
+  .picker h4 { margin: 8px 0 4px; font-size: 14px; color: var(--muted); }
+  .picker label { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 15px; min-height: 40px; }
+  .picker input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .picker label span:last-child { margin-inline-start: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .week-day { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; text-align: start; font: inherit; color: var(--ink); cursor: pointer; width: 100%; }
+  .week-day .row { font-size: 14px; }
+  .mini { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .mini div { display: flex; gap: 8px; align-items: center; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+  .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .item-body b { font-weight: 600; }
+  .item.off .item-body { opacity: .55; }
+  button.item { font: inherit; text-align: start; color: var(--ink); cursor: pointer; width: 100%; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .tile span { font-size: 13px; color: var(--muted); }
+  .tile strong { font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .hbars { display: flex; flex-direction: column; gap: 10px; }
+  .hbar-top { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+  .track { height: 10px; background: var(--surface-2); border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  .fill { height: 100%; background: var(--accent); border-radius: 6px; }
+  .slot-row { display: grid; grid-template-columns: 1fr 96px 44px; gap: 8px; align-items: center; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; cursor: pointer; }
+  .switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; flex: none; margin: 0; }
+  .switch input::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: inset-inline-start .15s; }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { inset-inline-start: 25px; }
+  .car-chip { padding-block: 2px; padding-inline-end: 2px; }
+  .car-chip .icon-btn { width: 40px; height: 40px; border: 0; background: transparent; }
+  details.set > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
+  .sheet { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; padding: 16px; }
+  .sheet .card { max-width: 480px; width: 100%; box-shadow: var(--shadow); }
+  .slots-grid, .week-grid { display: flex; flex-direction: column; gap: 16px; }
+  .week-grid { gap: 10px; }
+  @media (min-width: 560px) { .tiles { grid-template-columns: repeat(3, 1fr); } .sheet { align-items: center; } }
+  /* Tablet and laptop: use the width instead of a phone column in the middle. */
+  @media (min-width: 900px) {
+    #app.wrap { max-width: 1240px; }
+    .tabs { max-width: 720px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
+    .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: stretch; }
+    #manualBox { max-width: 760px; }
+    #settingsBody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    #custItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #custCard, #v-report .card:first-child { max-width: 900px; }
+    .tiles { grid-template-columns: repeat(6, 1fr); }
+  }
+</style>
+</head>
+<body>
+<!-- Login -->
+<main id="login" class="wrap login" hidden>
+  <img src="logo.png" alt="زاوية درب" width="939" height="280">
+  <form class="card" id="loginForm" novalidate>
+    <h1>لوحة الحجوزات</h1>
+    <div class="field">
+      <label for="pin">الرقم السري</label>
+      <input type="password" id="pin" class="pin" inputmode="numeric" autocomplete="current-password" maxlength="8" enterkeyhint="go">
+    </div>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn block" id="loginBtn" type="submit">دخول</button>
+  </form>
+</main>
+
+<!-- Dashboard -->
+<main id="app" class="wrap" hidden>
+  <header class="top">
+    <img src="logo.png" alt="زاوية درب" width="939" height="280">
+    <h1>لوحة الحجوزات</h1>
+    <button class="btn ghost sm" id="logout" type="button">خروج</button>
+  </header>
+  <div class="banner" id="pendingBanner" hidden></div>
+  <nav class="tabs" role="tablist" aria-label="أقسام اللوحة">
+    <button id="t-schedule" role="tab" aria-selected="true" data-tab="schedule">الجدول <span class="badge" id="badge" hidden></span></button>
+    <button id="t-customers" role="tab" aria-selected="false" data-tab="customers">الزبائن</button>
+    <button id="t-report" role="tab" aria-selected="false" data-tab="report">التقرير</button>
+    <button id="t-settings" role="tab" aria-selected="false" data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <!-- Schedule -->
+  <section id="v-schedule" class="stack" role="tabpanel" aria-labelledby="t-schedule">
+    <div class="daybar">
+      <div class="chips" role="group" aria-label="العرض">
+        <button type="button" class="chip" data-mode="day" aria-pressed="true">يوم</button>
+        <button type="button" class="chip" data-mode="week" aria-pressed="false">أسبوع</button>
+        <button type="button" class="chip" id="tomorrowBtn">تذكيرات بكرة</button>
+      </div>
+      <button type="button" class="btn sm" id="addManual">+ حجز يدوي</button>
+    </div>
+    <div class="nav">
+      <button type="button" class="icon-btn" id="prev" aria-label="السابق">›</button>
+      <h2 id="navTitle"></h2>
+      <button type="button" class="icon-btn" id="next" aria-label="التالي">‹</button>
+    </div>
+    <button type="button" class="btn ghost sm" id="todayBtn" hidden>ارجع لليوم</button>
+    <div id="manualBox" hidden></div>
+    <div id="schedBody" class="stack"><div class="sk" style="height:160px"></div></div>
+  </section>
+
+  <!-- Customers -->
+  <section id="v-customers" class="stack" role="tabpanel" aria-labelledby="t-customers" hidden>
+    <div id="custList" class="stack">
+      <div class="field">
+        <label for="custQ">بحث بالاسم أو الجوال أو السيارة</label>
+        <input type="search" id="custQ" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="list" id="custItems"></div>
+    </div>
+    <div id="custCard" class="stack" hidden></div>
+  </section>
+
+  <!-- Report -->
+  <section id="v-report" class="stack" role="tabpanel" aria-labelledby="t-report" hidden>
+    <div class="card">
+      <div class="chips" role="group" aria-label="الفترة">
+        <button type="button" class="chip" data-range="week" aria-pressed="true">آخر 7 أيام</button>
+        <button type="button" class="chip" data-range="month" aria-pressed="false">هالشهر</button>
+        <button type="button" class="chip" data-range="30" aria-pressed="false">آخر 30 يوم</button>
+      </div>
+      <div class="two">
+        <div class="field"><label for="rFrom">من</label><input type="date" id="rFrom"></div>
+        <div class="field"><label for="rTo">إلى</label><input type="date" id="rTo"></div>
+      </div>
+    </div>
+    <div id="reportBody" class="stack"></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="v-settings" class="stack" role="tabpanel" aria-labelledby="t-settings" hidden>
+    <div id="settingsBody" class="stack"><div class="sk" style="height:200px"></div></div>
+  </section>
+</main>
+
+<!-- Over-capacity / confirm sheet -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetMsg">
+  <div class="card">
+    <p id="sheetMsg" class="notice"></p>
+    <div class="row">
+      <button type="button" class="btn" id="sheetYes">احفظ فوق السعة</button>
+      <button type="button" class="btn ghost" id="sheetNo">تراجع</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="carsList"></datalist>
+<datalist id="catList"></datalist>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"><span></span></div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, root) { return (root || document).querySelector(s); };
+  var $$ = function (s, root) { return Array.prototype.slice.call((root || document).querySelectorAll(s)); };
+  var LABELS = { pending_deposit: 'بانتظار العربون', confirmed: 'مؤكد', arrived: 'حضر', done: 'تم', no_show: 'لم يحضر', cancelled: 'ملغي', expired: 'ملغي — انتهت المهلة' };
+  var LIVE = ['pending_deposit', 'confirmed', 'arrived'];
+
+  function loadToken() { return U.store.get('tok', sessionStorage) || U.store.get('tok'); }
+  function saveToken(t) { U.store.set('tok', t, sessionStorage); U.store.set('tok', t); }
+  function clearToken() { U.store.del('tok'); U.store.del('tok', sessionStorage); }
+
+  var state = {
+    token: loadToken(), tab: 'schedule', mode: 'day', from: U.ymd(new Date()), today: U.ymd(new Date()),
+    sched: null, cfg: null, editing: null, remind: false, rFrom: '', rTo: '',
+  };
+  var byId = {};
+
+  /* ---------------- auth ---------------- */
+  function showLogin(msg) {
+    $('#app').hidden = true;
+    $('#login').hidden = false;
+    $('#loginErr').textContent = msg || '';
+    setTimeout(function () { $('#pin').focus(); }, 0);
+  }
+
+  function authed(action, body) {
+    return API.post(action, Object.assign({ token: state.token }, body || {})).catch(function (err) {
+      if (err.code === 'auth') { state.token = null; clearToken(); showLogin(err.message); }
+      throw err;
+    });
+  }
+
+  /** Owner writes that may go over capacity: warn first, then retry with force. */
+  function withForce(action, body) {
+    return authed(action, body).catch(function (err) {
+      if (err.code !== 'over_capacity') throw err;
+      return confirmSheet(err.message).then(function (yes) {
+        if (!yes) { var e = new Error('cancelled'); e.code = 'cancelled'; throw e; }
+        return authed(action, Object.assign({}, body, { force: true }));
+      });
+    });
+  }
+
+  function confirmSheet(msg) {
+    return new Promise(function (resolve) {
+      var back = document.activeElement;
+      $('#sheetMsg').textContent = msg;
+      $('#sheet').hidden = false;
+      $('#sheetNo').focus();
+      function done(v) {
+        $('#sheet').hidden = true;
+        $('#sheetYes').onclick = null;
+        $('#sheetNo').onclick = null;
+        document.removeEventListener('keydown', esc);
+        if (back && back.focus) back.focus();
+        resolve(v);
+      }
+      function esc(e) { if (e.key === 'Escape') done(false); }
+      $('#sheetYes').onclick = function () { done(true); };
+      $('#sheetNo').onclick = function () { done(false); };
+      document.addEventListener('keydown', esc);
+    });
+  }
+
+  function fail(err) { if (err && err.code !== 'cancelled' && err.code !== 'auth') U.toast(err.message); }
+
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pin = U.latinDigits($('#pin').value).trim();
+    if (!pin) { $('#loginErr').textContent = 'اكتب الرقم السري'; return; }
+    U.busy($('#loginBtn'), true);
+    API.post('login', { pin: pin, device: U.store.get('dev') || '' }).then(function (res) {
+      state.token = res.token;
+      saveToken(res.token);
+      if (res.device) U.store.set('dev', res.device);
+      $('#pin').value = '';
+      start();
+    }).catch(function (err) {
+      $('#loginErr').textContent = err.message;
+      $('#pin').select();
+    }).then(function () { U.busy($('#loginBtn'), false); });
+  });
+
+  $('#logout').addEventListener('click', function () {
+    var t = state.token;
+    state.token = null;
+    clearToken();
+    API.post('logout', { token: t }).catch(function () { /* expires anyway */ });
+    showLogin('');
+  });
+
+  function start() {
+    $('#login').hidden = true;
+    $('#app').hidden = false;
+    loadConfig().then(function () { showTab(state.tab); }).catch(fail);
+  }
+
+  function loadConfig() {
+    return authed('getSettings').then(function (cfg) { setConfig(cfg); return cfg; });
+  }
+  function setConfig(cfg) {
+    state.cfg = cfg;
+    $('#carsList').innerHTML = cfg.cars.map(function (c) { return '<option value="' + U.esc(c.name) + '">'; }).join('');
+    var cats = [];
+    cfg.services.forEach(function (s) { if (cats.indexOf(s.category) < 0) cats.push(s.category); });
+    $('#catList').innerHTML = cats.map(function (c) { return '<option value="' + U.esc(c) + '">'; }).join('');
+  }
+
+  /* ---------------- tabs ---------------- */
+  $$('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+  function showTab(tab) {
+    state.tab = tab;
+    $$('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === tab)); });
+    ['schedule', 'customers', 'report', 'settings'].forEach(function (t) { $('#v-' + t).hidden = t !== tab; });
+    if (tab === 'schedule') loadSchedule();
+    if (tab === 'customers') loadCustomers();
+    if (tab === 'report') { if (!state.rFrom) setRange('week'); else loadReport(); }
+    if (tab === 'settings') renderSettings();
+  }
+
+  /* ================= Schedule ================= */
+  function loadSchedule() {
+    var days = state.mode === 'week' ? 7 : 1;
+    return authed('schedule', { from: state.from, days: days }).then(function (r) {
+      state.sched = r;
+      state.today = r.today;
+      byId = {};
+      r.days.forEach(function (d) { d.bookings.forEach(function (b) { byId[b.id] = b; }); });
+      $('#badge').hidden = !r.pending;
+      $('#badge').textContent = r.pending;
+      $('#pendingBanner').hidden = !r.pending;
+      $('#pendingBanner').textContent = r.pending === 1 ? 'حجز واحد بانتظار العربون' : r.pending + ' حجوزات بانتظار العربون';
+      renderSchedule();
+    }).catch(fail);
+  }
+
+  function renderSchedule() {
+    var r = state.sched;
+    if (!r) return;
+    $$('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === state.mode)); });
+    $('#tomorrowBtn').setAttribute('aria-pressed', String(state.remind));
+    $('#todayBtn').hidden = state.from === state.today && state.mode === 'day';
+    if (state.mode === 'week') {
+      $('#navTitle').textContent = 'من ' + U.dateLabel(r.days[0].date) + ' إلى ' + U.dateLabel(r.days[r.days.length - 1].date);
+      $('#schedBody').innerHTML = '<div class="week-grid">' + r.days.map(weekDay).join('') + '</div>';
+      return;
+    }
+    var d = r.days[0];
+    var title = d.date === state.today ? 'اليوم · ' : d.date === U.addDays(state.today, 1) ? 'بكرة · ' : '';
+    $('#navTitle').textContent = title + U.dateLabel(d.date);
+    $('#schedBody').innerHTML = dayView(d);
+  }
+
+  /** The day's capacity as an LED strip: one lit segment per booked unit, dark ones over the cap. */
+  function loadMeter(units, cap, mini) {
+    var n = Math.max(cap, units);
+    var segs = '';
+    for (var i = 0; i < n; i++) segs += '<i class="' + (i < Math.min(units, cap) ? 'on' : i >= cap ? 'over' : '') + '"></i>';
+    var label = 'المحجوز ' + units + ' من ' + cap + ' سيارات' + (units > cap ? '، فوق السعة' : '');
+    if (mini) return '<span class="strip mini" role="img" aria-label="' + label + '">' + segs + '</span>';
+    return '<div class="load"><div class="strip" role="img" aria-label="' + label + '">' + segs + '</div><span class="muted num">'
+      + 'المحجوز ' + units + ' من ' + cap + ' سيارات' + (units > cap ? '، فوق السعة' : '') + '</span></div>';
+  }
+
+  function weekDay(d) {
+    var live = d.bookings.filter(function (b) { return LIVE.indexOf(b.status) >= 0 || b.status === 'done' || b.status === 'no_show'; });
+    return '<button type="button" class="week-day" data-open-day="' + d.date + '"><div class="row between"><b>' + U.esc(d.label) + '</b>'
+      + (d.closed ? '<span class="pill warn">مقفل</span>' : loadMeter(d.units, d.cap, true)) + '</div>'
+      + (live.length ? '<div class="mini">' + live.map(function (b) {
+        return '<div><span class="num">' + U.timeLabel(b.time) + '</span><span>' + U.esc(b.name) + '</span><span class="pill st-' + b.status + '">' + LABELS[b.status] + '</span></div>';
+      }).join('') + '</div>' : '<span class="muted">ما فيه حجوزات</span>') + '</button>';
+  }
+
+  function dayView(d) {
+    var out = [];
+    if (!d.closed) out.push(loadMeter(d.units, d.cap));
+    if (d.closed) out.push('<p class="alert">المحل مقفل هذا اليوم (تعديل ليوم محدد).</p>');
+    var times = d.slots.map(function (s) { return s.time; });
+    var live = d.bookings.filter(function (b) { return b.status !== 'cancelled' && b.status !== 'expired'; });
+    var gone = d.bookings.filter(function (b) { return b.status === 'cancelled' || b.status === 'expired'; });
+    out.push('<div class="slots-grid">');
+    d.slots.forEach(function (s) {
+      var here = live.filter(function (b) { return b.time === s.time; });
+      var full = s.used >= s.capacity;
+      out.push('<section class="slot"><div class="slot-h"><span class="slot-t">' + s.label + '</span><span class="cap' + (full ? ' full' : '') + '">' + (full ? 'ممتلئة ' : '') + s.used + '/' + s.capacity + '</span></div>'
+        + here.map(card).join('')
+        + (!here.length ? '<div class="free"><span>خانة فاضية</span><button type="button" class="btn ghost sm" data-add-at="' + s.time + '">احجز هنا</button></div>' : '')
+        + '</section>');
+    });
+    var outside = live.filter(function (b) { return times.indexOf(b.time) < 0; });
+    if (outside.length) out.push('<section class="slot"><div class="slot-h"><span>خارج الخانات</span><span class="cap">انتبه لها</span></div>' + outside.map(card).join('') + '</section>');
+    out.push('</div>');
+    if (!d.slots.length && !outside.length) out.push('<p class="muted" style="text-align:center">ما فيه خانات هذا اليوم.</p>');
+    if (gone.length) out.push('<details class="set"><summary>ملغية (' + gone.length + ')</summary><div class="stack">' + gone.map(card).join('') + '</div></details>');
+    return out.join('');
+  }
+
+  function svcText(b) { return b.services.map(function (s) { return s.name + (s.option ? ' (' + s.option + ')' : ''); }).join('، '); }
+  function isPast(b) { return new Date(b.date + 'T' + b.time + ':00+03:00').getTime() <= Date.now(); }
+
+  function card(b) {
+    var acts = [];
+    var dep = b.deposit_status === 'received';
+    if (b.status === 'pending_deposit') acts.push(btn('deposit', b.id, 'استلمت العربون', ''));
+    if (b.status === 'confirmed') {
+      if (!dep) acts.push(btn('deposit', b.id, 'استلمت العربون', 'ghost'));
+      acts.push(btn('arrived', b.id, 'حضر', ''));
+      if (isPast(b)) acts.push(btn('no_show', b.id, 'لم يحضر', 'ghost'));
+    }
+    if (b.status === 'arrived') acts.push(btn('finish', b.id, 'تم', ''));
+    if (b.status === 'no_show') acts.push(btn('arrived', b.id, 'حضر متأخر', 'ghost'));
+    if (b.status !== 'cancelled' && b.status !== 'expired') acts.push(btn('edit', b.id, 'تعديل', 'ghost'));
+    if (b.status === 'pending_deposit' || b.status === 'confirmed') {
+      acts.push('<a class="btn wa sm" target="_blank" rel="noopener" data-remind="' + b.id + '" href="' + U.esc(U.waLink(b.phone, remindText(b))) + '">ذكّر</a>');
+      acts.push(btn('cancel', b.id, 'إلغاء', 'danger'));
+    }
+    acts.push('<a class="btn ghost sm" target="_blank" rel="noopener" href="' + U.esc(U.waLink(b.phone, 'السلام عليكم ' + b.name + '، معك زاوية درب بخصوص حجزك #' + b.id + '.')) + '">واتساب</a>');
+    acts.push(btn('cust', b.id, 'بطاقة الزبون', 'ghost'));
+    var kv = function (label, val) { return '<span class="kv">' + label + ' <b>' + val + '</b></span>'; };
+    var money = [kv('التقدير', U.range(b.est_from, b.est_to)),
+      kv('العربون', U.money(b.deposit)) + (dep ? '<span class="pill st-done">مستلم</span>' : '<span class="pill st-pending_deposit">ما وصل</span>')];
+    if (b.final_price !== '') money.push(kv('النهائي', U.money(b.final_price)));
+    if (b.actual_minutes !== '') money.push(kv('المدة', b.actual_minutes + ' دقيقة'));
+    var hold = b.status === 'pending_deposit' && b.hold_until ? '<span class="pill st-pending_deposit">ينفك ' + U.timeLabel(new Date(new Date(b.hold_until).getTime() + 3 * 3600000).toISOString().slice(11, 16)) + '</span>' : '';
+    return '<article class="bk s-' + b.status + (LIVE.indexOf(b.status) < 0 && b.status !== 'done' ? ' dim' : '') + '" data-bk="' + b.id + '">'
+      + '<div class="bk-top"><strong>#' + b.id + ' · ' + U.esc(b.name) + '</strong><span class="pill st-' + b.status + '">' + LABELS[b.status] + '</span></div>'
+      + '<div class="bk-meta"><span class="num">' + U.timeLabel(b.time) + '</span><span>' + U.esc(b.car || 'بدون سيارة') + '</span>'
+      + (b.car_is_new ? '<span class="pill warn">سيارة جديدة</span><button type="button" class="btn ghost sm" data-addcar="' + U.esc(b.car) + '">أضفها للقائمة</button>' : '')
+      + '<span class="ltr num">' + U.esc(b.phone) + '</span>'
+      + (b.source === 'manual' ? '<span class="pill soft">يدوي</span>' : '') + (b.over_capacity ? '<span class="pill warn">فوق السعة</span>' : '') + hold + '</div>'
+      + '<div class="bk-svc">' + U.esc(svcText(b)) + '</div>'
+      + '<div class="bk-money">' + money.join('') + '</div>'
+      + (b.notes ? '<div class="bk-note">ملاحظة الزبون: ' + U.esc(b.notes) + '</div>' : '')
+      + (b.admin_notes ? '<div class="bk-note">' + U.esc(b.admin_notes) + '</div>' : '')
+      + '<div class="acts">' + acts.join('') + '</div><div data-slot-editor></div></article>';
+  }
+  function btn(act, id, label, cls) {
+    return '<button type="button" class="btn sm ' + (cls || '') + '" data-act="' + act + '" data-id="' + id + '">' + label + '</button>';
+  }
+
+  function remindText(b) {
+    var c = state.cfg ? state.cfg.settings : {};
+    var lines = ['السلام عليكم ' + b.name + '،', 'نذكرك بموعدك في ' + (c.shop_name || 'زاوية درب') + ' ' + b.date_text + ' الساعة ' + b.time_text + '.',
+      'الخدمات: ' + svcText(b)];
+    if (b.deposit_status !== 'received') lines.push('العربون ' + U.money(b.deposit) + ' ريال ما وصلنا للحين، ونرجو إرساله لتثبيت الموعد.');
+    if (c.map_url) lines.push('الموقع: ' + c.map_url);
+    lines.push('رقم الحجز: #' + b.id);
+    return lines.join('\n');
+  }
+
+  /* schedule navigation */
+  $$('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () { state.mode = b.getAttribute('data-mode'); state.remind = false; loadSchedule(); });
+  });
+  $('#prev').addEventListener('click', function () { state.from = U.addDays(state.from, state.mode === 'week' ? -7 : -1); loadSchedule(); });
+  $('#next').addEventListener('click', function () { state.from = U.addDays(state.from, state.mode === 'week' ? 7 : 1); loadSchedule(); });
+  $('#todayBtn').addEventListener('click', function () { state.from = state.today; state.mode = 'day'; state.remind = false; loadSchedule(); });
+  $('#tomorrowBtn').addEventListener('click', function () {
+    state.remind = true; state.mode = 'day'; state.from = U.addDays(state.today, 1);
+    loadSchedule().then(function () { U.toast('اضغط «ذكّر» على كل حجز يرسل له رسالة جاهزة'); });
+  });
+
+  $('#schedBody').addEventListener('click', function (e) {
+    var day = e.target.closest('[data-open-day]');
+    if (day) { state.mode = 'day'; state.from = day.getAttribute('data-open-day'); loadSchedule(); return; }
+    var at = e.target.closest('[data-add-at]');
+    if (at) { openManual(state.from, at.getAttribute('data-add-at')); return; }
+    var addcar = e.target.closest('[data-addcar]');
+    if (addcar) {
+      U.busy(addcar, true);
+      authed('saveCar', { name: addcar.getAttribute('data-addcar') }).then(function (cfg) {
+        setConfig(cfg); U.toast('انضافت السيارة للقائمة'); loadSchedule();
+      }).catch(function (err) { U.busy(addcar, false); fail(err); });
+      return;
+    }
+    var b = e.target.closest('[data-act]');
+    if (!b) return;
+    var id = Number(b.getAttribute('data-id'));
+    var bk = byId[id];
+    var act = b.getAttribute('data-act');
+    if (act === 'deposit') return doWrite(b, withForce('markDeposit', { id: id }), 'انسجل العربون والحجز مؤكد');
+    if (act === 'arrived') return doWrite(b, withForce('setStatus', { id: id, status: 'arrived' }), 'انسجل الحضور');
+    if (act === 'no_show') return doWrite(b, authed('setStatus', { id: id, status: 'no_show' }), 'انسجل «لم يحضر»');
+    if (act === 'cancel') return askCancel(b, id);
+    if (act === 'finish') return openEditor(bk, 'finish');
+    if (act === 'edit') return openEditor(bk, 'edit');
+    if (act === 'cust') { showTab('customers'); openCustomer(bk.phone); }
+  });
+
+  /** After the schedule re-renders, focus goes back to the same booking card (keyboard users keep their place). */
+  function refocus(bkId) {
+    var el = bkId && $('[data-bk="' + bkId + '"] .acts .btn');
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  function doWrite(btnEl, promise, msg) {
+    var card = btnEl.closest('[data-bk]');
+    var bkId = card && card.getAttribute('data-bk');
+    U.busy(btnEl, true);
+    return promise.then(function () { U.toast(msg); return loadSchedule(); }).then(function () { refocus(bkId); })
+      .catch(function (err) { U.busy(btnEl, false); fail(err); });
+  }
+
+  function askCancel(b, id) {
+    var acts = b.parentNode;
+    var old = acts.innerHTML;
+    acts.innerHTML = '<span class="muted">تلغي الحجز #' + id + '؟ العربون ما يرجع تلقائياً.</span>'
+      + '<button type="button" class="btn danger sm" data-cancel-yes>نعم، ألغِ</button><button type="button" class="btn ghost sm" data-cancel-no>لا</button>';
+    $('[data-cancel-no]', acts).focus();
+    $('[data-cancel-no]', acts).onclick = function () { acts.innerHTML = old; $('[data-act="cancel"]', acts).focus(); };
+    $('[data-cancel-yes]', acts).onclick = function () { doWrite(this, authed('setStatus', { id: id, status: 'cancelled' }), 'انلغى الحجز'); };
+  }
+
+  /* services picker shared by the manual form and the editor */
+  function picker(name, chosen) {
+    var cats = {};
+    var order = [];
+    state.cfg.services.forEach(function (s) { if (!cats[s.category]) { cats[s.category] = []; order.push(s.category); } cats[s.category].push(s); });
+    return '<div class="picker" role="group" aria-label="الخدمات">' + order.map(function (c) {
+      return '<h4>' + U.esc(c) + '</h4>' + cats[c].map(function (s) {
+        return '<label><input type="checkbox" name="' + name + '" value="' + s.id + '"' + (chosen.indexOf(s.id) >= 0 ? ' checked' : '') + '><span>'
+          + U.esc(s.name + (s.option ? ' · ' + s.option : '')) + (s.visible ? '' : ' (مخفية)') + '</span><span>' + U.range(s.price_from, s.price_to) + '</span></label>';
+      }).join('');
+    }).join('') + '</div>';
+  }
+  function pickedIds(root, name) { return $$('input[name="' + name + '"]:checked', root).map(function (i) { return i.value; }); }
+  function slotTimesFor(ymd) {
+    var wd = new Date(ymd + 'T12:00:00+03:00').getUTCDay();
+    var day = state.cfg.week[wd];
+    return day ? day.slots.map(function (s) { return s.time; }) : [];
+  }
+  function depositRule(estFrom) {
+    var s = state.cfg.settings;
+    if (s.deposit_mode === 'percent') return Math.ceil(Math.min(100, Number(s.deposit_value)) * estFrom / 100);
+    return Number(s.deposit_value) || 0;
+  }
+  function estOf(ids) {
+    var a = 0;
+    ids.forEach(function (id) { var s = state.cfg.services.find(function (x) { return x.id === id; }); if (s) a += s.price_from; });
+    return a;
+  }
+
+  /* booking editor (edit / finish) */
+  function openEditor(b, kind) {
+    var host = $('[data-bk="' + b.id + '"] [data-slot-editor]');
+    if (!host) return;
+    if (host.innerHTML) { host.innerHTML = ''; state.editing = null; return; }
+    state.editing = b.id;
+    if (kind === 'finish') {
+      host.innerHTML = '<form class="editor" data-fin novalidate><h3>تسجيل الإنجاز</h3><div class="two">'
+        + '<div class="field"><label for="fMin' + b.id + '">المدة الفعلية (دقيقة)</label><input type="text" inputmode="numeric" id="fMin' + b.id + '" name="min" min="0" value="' + (b.actual_minutes === '' ? '' : b.actual_minutes) + '"></div>'
+        + '<div class="field"><label for="fPrice' + b.id + '">السعر النهائي</label><input type="text" inputmode="decimal" id="fPrice' + b.id + '" name="price" min="0" value="' + (b.final_price === '' ? '' : b.final_price) + '"></div></div>'
+        + '<div class="row"><button class="btn" type="submit">حفظ وتم</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></form>';
+      $('input', host).focus();
+      return;
+    }
+    host.innerHTML = '<form class="editor" data-edit novalidate><h3>تعديل الحجز #' + b.id + '</h3><div class="two">'
+      + '<div class="field"><label for="eDate' + b.id + '">اليوم</label><input type="date" id="eDate' + b.id + '" name="date" value="' + b.date + '"></div>'
+      + '<div class="field"><label for="eTime' + b.id + '">وقت الحضور</label><input type="time" id="eTime' + b.id + '" name="time" value="' + b.time + '"></div></div>'
+      + '<div class="field"><label for="eCar' + b.id + '">السيارة</label><input type="text" id="eCar' + b.id + '" name="car" list="carsList" value="' + U.esc(b.car) + '"></div>'
+      + '<div class="field"><span class="lbl">الخدمات</span>' + picker('es' + b.id, b.service_ids) + '</div><div class="two">'
+      + '<div class="field"><label for="eDep' + b.id + '">العربون</label><input type="text" inputmode="decimal" id="eDep' + b.id + '" name="deposit" min="0" value="' + b.deposit + '"></div>'
+      + '<div class="field"><label for="eFin' + b.id + '">السعر النهائي</label><input type="text" inputmode="decimal" id="eFin' + b.id + '" name="final" min="0" value="' + (b.final_price === '' ? '' : b.final_price) + '"></div></div>'
+      + '<div class="field"><label for="eMin' + b.id + '">المدة الفعلية (دقيقة)</label><input type="text" inputmode="numeric" id="eMin' + b.id + '" name="min" min="0" value="' + (b.actual_minutes === '' ? '' : b.actual_minutes) + '"></div>'
+      + '<div class="field"><label for="eNote' + b.id + '">ملاحظات المحل</label><textarea id="eNote' + b.id + '" name="notes" maxlength="300">' + U.esc(b.admin_notes) + '</textarea></div>'
+      + '<div class="row"><button class="btn" type="submit">حفظ</button><button class="btn ghost" type="button" data-close>إغلاق</button></div></form>';
+    $('input', host).focus();
+  }
+
+  $('#schedBody').addEventListener('submit', function (e) {
+    var f = e.target;
+    e.preventDefault();
+    var art = f.closest('[data-bk]');
+    var id = Number(art.getAttribute('data-bk'));
+    var b = byId[id];
+    var sub = $('button[type=submit]', f);
+    if (f.hasAttribute('data-fin')) {
+      U.busy(sub, true);
+      authed('updateBooking', { id: id, changes: { actual_minutes: f.min.value, final_price: f.price.value } })
+        .then(function () { return authed('setStatus', { id: id, status: 'done' }); })
+        .then(function () { state.editing = null; U.toast('تم الشغل وانسجل'); return loadSchedule(); })
+        .catch(function (err) { U.busy(sub, false); fail(err); });
+      return;
+    }
+    var ids = pickedIds(f, 'es' + id);
+    if (!ids.length) { U.toast('اختر خدمة وحدة على الأقل'); return; }
+    var ch = { date: f.date.value, time: f.time.value, car: f.car.value, notes: f.notes.value, deposit: f.deposit.value, final_price: f.final.value, actual_minutes: f.min.value };
+    if (ids.slice().sort().join() !== b.service_ids.slice().sort().join()) ch.service_ids = ids;
+    U.busy(sub, true);
+    withForce('updateBooking', { id: id, changes: ch }).then(function () {
+      state.editing = null; U.toast('انحفظ التعديل');
+      if (ch.date !== state.from && state.mode === 'day') state.from = ch.date;
+      return loadSchedule();
+    }).catch(function (err) { U.busy(sub, false); fail(err); });
+  });
+  $('#schedBody').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-close]');
+    if (c) { c.closest('[data-slot-editor]').innerHTML = ''; state.editing = null; }
+  });
+
+  /* manual booking */
+  $('#addManual').addEventListener('click', function () { openManual(state.mode === 'day' ? state.from : state.today, ''); });
+
+  function openManual(date, time) {
+    var box = $('#manualBox');
+    if (!box.hidden && !time) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<form class="card" id="manualForm" novalidate><h2>حجز يدوي</h2>'
+      + '<p class="hint">للزبون اللي اتصل أو حضر. تقدر تحفظ فوق السعة بعد التنبيه.</p>'
+      + '<div class="field"><label for="mName">اسم الزبون</label><input type="text" id="mName" maxlength="60" enterkeyhint="next"></div>'
+      + '<div class="field"><label for="mPhone">الجوال</label><input type="tel" id="mPhone" class="ltr" inputmode="tel" maxlength="16" enterkeyhint="next" placeholder="05xxxxxxxx"></div>'
+      + '<div class="field"><label for="mCar">السيارة</label><input type="text" id="mCar" list="carsList" maxlength="40" enterkeyhint="next"></div>'
+      + '<div class="field"><span class="lbl">الخدمات</span>' + picker('ms', []) + '</div>'
+      + '<div class="two"><div class="field"><label for="mDate">اليوم</label><input type="date" id="mDate" value="' + date + '"></div>'
+      + '<div class="field"><label for="mTime">وقت الحضور</label><input type="time" id="mTime" value="' + (time || '') + '"></div></div>'
+      + '<div class="chips" id="mSlots" role="group" aria-label="خانات اليوم"></div>'
+      + '<div class="two"><div class="field"><label for="mStatus">الحالة</label><select id="mStatus"><option value="confirmed">مؤكد</option><option value="pending_deposit">بانتظار العربون</option></select></div>'
+      + '<div class="field"><label for="mDeposit">العربون</label><input type="text" inputmode="decimal" id="mDeposit" min="0"></div></div>'
+      + '<label class="check" for="mPaid"><input type="checkbox" id="mPaid"><span>العربون مستلم</span></label>'
+      + '<div class="field"><label for="mNotes">ملاحظات</label><textarea id="mNotes" maxlength="300"></textarea></div>'
+      + '<p class="err" id="mErr" role="alert"></p>'
+      + '<div class="row"><button class="btn" type="submit" id="mSave">حفظ الحجز</button><button class="btn ghost" type="button" id="mCancel">إلغاء</button></div></form>';
+    function slots() {
+      var d = $('#mDate').value;
+      $('#mSlots').innerHTML = (/^\d{4}-\d{2}-\d{2}$/.test(d) ? slotTimesFor(d) : []).map(function (t) {
+        return '<button type="button" class="chip" data-mt="' + t + '" aria-pressed="' + ($('#mTime').value === t) + '">' + U.timeLabel(t) + '</button>';
+      }).join('');
+    }
+    function dep() { $('#mDeposit').value = depositRule(estOf(pickedIds(box, 'ms'))); }
+    slots(); dep();
+    $('#mDate').addEventListener('change', slots);
+    $('#mTime').addEventListener('change', slots);
+    $('#mSlots').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-mt]');
+      if (b) { $('#mTime').value = b.getAttribute('data-mt'); slots(); $('#mSlots [data-mt="' + b.getAttribute('data-mt') + '"]').focus(); }
+    });
+    $$('input[name="ms"]', box).forEach(function (i) { i.addEventListener('change', dep); });
+    ['#mName', '#mPhone'].forEach(function (s, i, arr) {
+      $(s).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $(arr[i + 1] || '#mCar').focus(); } });
+    });
+    $('#mCar').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('input[name="ms"]', box).focus(); } });
+    $('#mCancel').addEventListener('click', function () { box.hidden = true; box.innerHTML = ''; $('#addManual').focus(); });
+    $('#manualForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var body = {
+        name: $('#mName').value, phone: $('#mPhone').value, car: $('#mCar').value, service_ids: pickedIds(box, 'ms'),
+        date: $('#mDate').value, time: $('#mTime').value, status: $('#mStatus').value, deposit: $('#mDeposit').value,
+        deposit_received: $('#mPaid').checked, notes: $('#mNotes').value,
+      };
+      if (!body.name.trim()) { $('#mErr').textContent = 'اكتب اسم الزبون'; $('#mName').focus(); return; }
+      if (!U.normPhone(body.phone)) { $('#mErr').textContent = 'رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام'; $('#mPhone').focus(); return; }
+      if (!body.service_ids.length) { $('#mErr').textContent = 'اختر خدمة وحدة على الأقل'; return; }
+      if (!body.date || !body.time) { $('#mErr').textContent = 'اختر اليوم والوقت'; return; }
+      $('#mErr').textContent = '';
+      U.busy($('#mSave'), true);
+      withForce('addBooking', body).then(function (r) {
+        box.hidden = true; box.innerHTML = '';
+        U.toast('انحفظ الحجز #' + r.booking.id + (r.booking.over_capacity ? ' (فوق السعة)' : ''));
+        state.mode = 'day'; state.from = body.date;
+        return loadSchedule();
+      }).catch(function (err) {
+        var s = $('#mSave'); if (s) U.busy(s, false);
+        if (err.code !== 'cancelled' && $('#mErr')) $('#mErr').textContent = err.message;
+      });
+    });
+    box.scrollIntoView({ block: 'start' });
+    $('#mName').focus({ preventScroll: true });
+  }
+
+  /* ================= Customers ================= */
+  var custTimer = null;
+  $('#custQ').addEventListener('input', function () { clearTimeout(custTimer); custTimer = setTimeout(loadCustomers, 250); });
+  function loadCustomers() {
+    $('#custCard').hidden = true;
+    $('#custList').hidden = false;
+    return authed('customers', { q: $('#custQ').value }).then(function (r) {
+      $('#custItems').innerHTML = r.customers.length ? r.customers.map(function (c) {
+        return '<button type="button" class="item" data-phone="' + c.phone + '"><span class="item-body"><b>' + U.esc(c.name) + '</b>'
+          + '<span class="muted"><span class="ltr">' + c.phone + '</span> · ' + U.esc(c.cars || '—') + '</span></span>'
+          + '<span class="muted">' + c.visits + ' زيارة' + (c.no_show ? ' · ' + c.no_show + ' غياب' : '') + '</span></button>';
+      }).join('') : '<p class="muted" style="text-align:center">ما فيه زبائن بهذا البحث.</p>';
+    }).catch(fail);
+  }
+  $('#custItems').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-phone]');
+    if (b) openCustomer(b.getAttribute('data-phone'));
+  });
+  function openCustomer(phone) {
+    authed('customer', { phone: phone }).then(function (c) {
+      $('#custList').hidden = true;
+      var box = $('#custCard');
+      box.hidden = false;
+      box.innerHTML = '<button type="button" class="btn ghost sm" id="custBack">رجوع للزبائن</button>'
+        + '<div class="card"><div class="row between"><h2>' + U.esc(c.name) + '</h2><a class="btn wa sm" target="_blank" rel="noopener" href="' + U.esc(U.waLink(c.phone, 'السلام عليكم ' + c.name + '،')) + '">واتساب</a></div>'
+        + '<p class="muted"><span class="ltr">' + c.phone + '</span></p>'
+        + '<div class="tiles"><div class="tile"><span>الزيارات</span><strong>' + c.visits + '</strong></div><div class="tile"><span>لم يحضر</span><strong>' + c.no_show + '</strong></div>'
+        + '<div class="tile"><span>المدفوع</span><strong>' + U.money(c.spent) + '</strong></div></div>'
+        + '<p><b>السيارات:</b> ' + U.esc(c.cars.join('، ') || '—') + '</p></div>'
+        + '<h3>الحجوزات</h3><div class="list">' + c.bookings.map(function (b) {
+          return '<div class="item"><span class="item-body"><b>#' + b.id + ' · ' + U.esc(b.date_text) + ' · ' + b.time_text + '</b>'
+            + '<span class="muted">' + U.esc(b.car) + ' · ' + U.esc(svcText(b)) + '</span>'
+            + '<span class="muted">' + (b.final_price !== '' ? 'النهائي ' + U.money(b.final_price) + ' ريال' : 'التقدير ' + U.range(b.est_from, b.est_to)) + (b.actual_minutes !== '' ? ' · ' + b.actual_minutes + ' دقيقة' : '') + '</span></span>'
+            + '<span class="pill st-' + b.status + '">' + LABELS[b.status] + '</span></div>';
+        }).join('') + '</div>';
+      $('#custBack').addEventListener('click', function () { loadCustomers(); $('#custQ').focus(); });
+      $('#custBack').focus();
+    }).catch(fail);
+  }
+
+  /* ================= Report ================= */
+  function setRange(kind) {
+    var today = state.today;
+    var from = U.addDays(today, -6);
+    if (kind === 'month') from = today.slice(0, 8) + '01';
+    if (kind === '30') from = U.addDays(today, -29);
+    state.rFrom = from; state.rTo = today;
+    $('#rFrom').value = from; $('#rTo').value = today;
+    $$('[data-range]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-range') === kind)); });
+    loadReport();
+  }
+  $$('[data-range]').forEach(function (b) { b.addEventListener('click', function () { setRange(b.getAttribute('data-range')); }); });
+  ['#rFrom', '#rTo'].forEach(function (s) {
+    $(s).addEventListener('change', function () {
+      state.rFrom = $('#rFrom').value; state.rTo = $('#rTo').value;
+      $$('[data-range]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+      loadReport();
+    });
+  });
+  function loadReport() {
+    return authed('report', { from: state.rFrom, to: state.rTo }).then(function (r) {
+      var by = r.by_status;
+      var max = Math.max.apply(null, r.top_services.map(function (x) { return x.count; }).concat([1]));
+      $('#reportBody').innerHTML = '<div class="tiles">'
+        + tile('الحجوزات', r.bookings) + tile('الدخل (تم)', U.money(r.revenue)) + tile('العربون المستلم', U.money(r.deposits))
+        + tile('نسبة عدم الحضور', r.no_show_rate + '%') + tile('متوسط مدة الشغل', r.avg_minutes ? r.avg_minutes + ' د' : '—')
+        + tile('يدوي / من الصفحة', r.by_source.manual + ' / ' + r.by_source.web) + '</div>'
+        + (r.done_without_price ? '<p class="notice">' + r.done_without_price + ' حجز «تم» بدون سعر نهائي، سجّله عشان يطلع الدخل صح.</p>' : '')
+        + '<div class="card"><h3>الحالات</h3><div class="chips">' + Object.keys(LABELS).map(function (k) {
+          return '<span class="pill st-' + k + '">' + LABELS[k] + ': ' + (by[k] || 0) + '</span>';
+        }).join('') + '</div></div>'
+        + '<div class="card"><h3>الخدمات الأكثر طلباً</h3>' + (r.top_services.length ? '<div class="hbars">' + r.top_services.map(function (x) {
+          return '<div><div class="hbar-top"><span>' + U.esc(x.name) + '</span><b class="num">' + x.count + '</b></div><div class="track"><div class="fill" style="width:' + Math.round(x.count * 100 / max) + '%"></div></div></div>';
+        }).join('') + '</div>' : '<p class="muted">ما فيه بيانات في هذي الفترة.</p>') + '</div>'
+        + (r.new_cars.length ? '<div class="card"><h3>سيارات كتبها الزبائن ومو في القائمة</h3><div class="chips">' + r.new_cars.map(function (c) {
+          return '<button type="button" class="chip" data-addcar-r="' + U.esc(c) + '">+ ' + U.esc(c) + '</button>';
+        }).join('') + '</div></div>' : '');
+    }).catch(fail);
+  }
+  function tile(label, value) { return '<div class="tile"><span>' + label + '</span><strong>' + value + '</strong></div>'; }
+  $('#reportBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-addcar-r]');
+    if (!b) return;
+    authed('saveCar', { name: b.getAttribute('data-addcar-r') }).then(function (cfg) { setConfig(cfg); U.toast('انضافت السيارة للقائمة'); loadReport(); }).catch(fail);
+  });
+
+  /* ================= Settings ================= */
+  function renderSettings() {
+    var cfg = state.cfg;
+    if (!cfg) return;
+    var s = cfg.settings;
+    var times = [];
+    cfg.week.forEach(function (d) { d.slots.forEach(function (x) { if (times.indexOf(x.time) < 0) times.push(x.time); }); });
+    times.sort();
+    var html = [];
+    html.push('<form class="card" id="shopForm" novalidate><h2>المحل</h2>'
+      + fieldText('sName', 'اسم المحل', s.shop_name) + fieldText('sTag', 'السطر تحت الشعار', s.tagline)
+      + '<div class="field"><label for="sWa">رقم واتساب المحل</label><input type="tel" id="sWa" class="ltr" inputmode="tel" value="' + U.esc(s.whatsapp_number) + '" placeholder="05xxxxxxxx"><span class="hint">يفتح عليه زر «أرسل الحجز للمحل» عند الزبون.</span></div>'
+      + '<div class="field"><label for="sEmail">إيميل التنبيه الاحتياطي</label><input type="email" id="sEmail" class="ltr" value="' + U.esc(s.owner_email) + '"><span class="hint">يوصلك إيميل مع كل حجز جديد من الصفحة.</span></div>'
+      + '<div class="field"><label for="sMap">رابط موقع المحل (قوقل ماب)</label><input type="url" id="sMap" class="ltr" value="' + U.esc(s.map_url) + '" placeholder="https://"></div>'
+      + '<label class="switch" for="sOpen"><span>الحجز من الصفحة مفتوح</span><input type="checkbox" id="sOpen"' + (s.accepting !== 'no' ? ' checked' : '') + '></label>'
+      + fieldText('sClosed', 'رسالة الإيقاف', s.closed_message)
+      + '<button class="btn" type="submit">حفظ</button></form>');
+    html.push('<form class="card" id="depForm" novalidate><h2>العربون</h2>'
+      + '<div class="chips" role="radiogroup" aria-label="طريقة العربون">'
+      + '<label class="chip"><input type="radio" name="dmode" value="fixed"' + (s.deposit_mode !== 'percent' ? ' checked' : '') + '> مبلغ ثابت</label>'
+      + '<label class="chip"><input type="radio" name="dmode" value="percent"' + (s.deposit_mode === 'percent' ? ' checked' : '') + '> نسبة من التقدير</label></div>'
+      + '<div class="two"><div class="field"><label for="dVal" id="dValLbl">' + (s.deposit_mode === 'percent' ? 'النسبة %' : 'المبلغ (ريال)') + '</label><input type="text" inputmode="decimal" id="dVal" min="0" value="' + U.esc(s.deposit_value) + '"></div>'
+      + '<div class="field"><label for="dHold">مهلة الدفع (دقيقة)</label><input type="text" inputmode="numeric" id="dHold" min="5" value="' + U.esc(s.hold_minutes) + '"></div></div>'
+      + '<div class="field"><label for="dInfo">تعليمات الدفع للزبون</label><textarea id="dInfo" maxlength="400">' + U.esc(s.payment_info) + '</textarea><span class="hint">رقم الحساب أو STC Pay. يظهر للزبون بعد الحجز.</span></div>'
+      + '<p class="hint">العربون غير مسترد، وتقدر تغيّره لأي حجز من «تعديل».</p>'
+      + '<button class="btn" type="submit">حفظ</button></form>');
+    html.push('<form class="card" id="ruleForm" novalidate><h2>قواعد الحجز</h2><div class="two">'
+      + '<div class="field"><label for="rLead">أقل مهلة قبل الموعد (دقيقة)</label><input type="text" inputmode="numeric" id="rLead" min="0" value="' + U.esc(s.lead_minutes) + '"></div>'
+      + '<div class="field"><label for="rDays">كم يوم قدام يقدر يحجز</label><input type="text" inputmode="numeric" id="rDays" min="1" max="60" value="' + U.esc(s.days_ahead) + '"></div></div>'
+      + '<button class="btn" type="submit">حفظ</button></form>');
+    // weekly table
+    html.push('<div class="card"><h2>الجدول الأسبوعي</h2><p class="hint">خانات الحضور لكل يوم. تعديلها ما يحذف الحجوزات الموجودة.</p>'
+      + cfg.week.map(function (d) {
+        return '<details class="set" data-wd="' + d.weekday + '"><summary><span>' + d.label + '</span><span class="muted">' + d.slots.length + ' خانات · حد اليوم ' + d.cap + '</span></summary>'
+          + '<div class="stack" style="padding-top:8px"><div class="stack" data-rows>' + d.slots.map(function (x) { return slotRow(x.time, x.capacity); }).join('') + '</div>'
+          + '<button type="button" class="btn ghost sm" data-addrow>+ خانة</button>'
+          + '<div class="field"><label for="cap' + d.weekday + '">حد اليوم (سيارات)</label><input type="text" inputmode="numeric" id="cap' + d.weekday + '" data-cap min="0" value="' + d.cap + '"></div>'
+          + '<button type="button" class="btn sm" data-saveday>حفظ ' + d.label + '</button></div></details>';
+      }).join('') + '</div>');
+    // day overrides
+    html.push('<form class="card" id="blockForm" novalidate><h2>تعديل يوم محدد</h2><p class="hint">مثلاً تقفل بكرة، أو تزيد خانة، بدون ما يتغير الجدول الأسبوعي.</p>'
+      + '<div class="two"><div class="field"><label for="bDate">التاريخ</label><input type="date" id="bDate" value="' + U.addDays(state.today, 1) + '"></div>'
+      + '<div class="field"><label for="bKind">التعديل</label><select id="bKind"><option value="close-day">قفل اليوم كامل</option><option value="close-slot">قفل خانة</option><option value="set-slot">إضافة أو تغيير خانة</option><option value="set-cap">تغيير حد اليوم</option></select></div></div>'
+      + '<div class="two"><div class="field" id="bTimeF" hidden><label for="bTime">الوقت</label><input type="time" id="bTime"></div>'
+      + '<div class="field" id="bCapF" hidden><label for="bCap">السعة</label><input type="text" inputmode="numeric" id="bCap" min="0" value="1"></div></div>'
+      + fieldText('bNote', 'ملاحظة (اختياري)', '')
+      + '<button class="btn" type="submit">أضف التعديل</button>'
+      + '<div class="list">' + (cfg.blocks.length ? cfg.blocks.map(function (b) {
+        var what = b.kind === 'close' ? (b.time ? 'قفل خانة ' + b.time_label : 'قفل اليوم') : (b.time ? 'خانة ' + b.time_label + ' بسعة ' + b.capacity : 'حد اليوم ' + b.capacity);
+        return '<div class="item"><span class="item-body"><b>' + U.esc(b.label) + '</b><span class="muted">' + what + (b.note ? ' · ' + U.esc(b.note) : '') + '</span></span>'
+          + '<button type="button" class="btn danger sm" data-delblock="' + b.id + '">حذف</button></div>';
+      }).join('') : '<p class="muted">ما فيه تعديلات قادمة.</p>') + '</div></form>');
+    // services
+    var order = [];
+    var by = {};
+    cfg.services.forEach(function (x) { if (!by[x.category]) { by[x.category] = []; order.push(x.category); } by[x.category].push(x); });
+    html.push('<div class="card" id="svcCard"><div class="row between"><h2>الخدمات</h2><button type="button" class="btn sm" data-svcedit="">+ خدمة</button></div>'
+      + '<p class="hint">الخدمة بدون سيارات محددة تنفع لكل السيارات. «الوزن» كم تاخذ من حد اليوم.</p><div id="svcEditor"></div>'
+      + order.map(function (c) {
+        return '<details class="set"><summary><span>' + U.esc(c) + '</span><span class="muted">' + by[c].length + '</span></summary><div class="list">' + by[c].map(function (x) {
+          var sub = [U.range(x.price_from, x.price_to) + ' ريال', x.cars.length ? 'لـ ' + x.cars.join('، ') : 'كل السيارات'];
+          if (x.weight > 1) sub.push('وزن ' + x.weight);
+          if (x.slot_times.length) sub.push('خانات: ' + x.slot_times.map(U.timeLabel).join('، '));
+          return '<div class="item' + (x.visible ? '' : ' off') + '"><span class="item-body"><b>' + U.esc(x.name + (x.option ? ' · ' + x.option : '')) + '</b><span class="muted">' + U.esc(sub.join(' · ')) + (x.visible ? '' : ' · مخفية') + '</span></span>'
+            + '<button type="button" class="btn ghost sm" data-svcedit="' + x.id + '">تعديل</button></div>';
+        }).join('') + '</div></details>';
+      }).join('') + '</div>');
+    // cars
+    html.push('<form class="card" id="carForm" novalidate><h2>السيارات</h2><div class="chips">' + cfg.cars.map(function (c) {
+      return '<span class="chip car-chip">' + U.esc(c.name) + ' <button type="button" class="icon-btn" data-delcar="' + U.esc(c.name) + '" aria-label="حذف ' + U.esc(c.name) + '">×</button></span>';
+    }).join('') + '</div><div class="two"><div class="field"><label for="cName">سيارة جديدة</label><input type="text" id="cName" maxlength="40"></div>'
+      + '<div class="field"><label for="cCat">الفئة</label><input type="text" id="cCat" maxlength="40" placeholder="جيب، بيك أب…"></div></div>'
+      + '<button class="btn" type="submit">أضف السيارة</button></form>');
+    // PIN
+    html.push('<form class="card" id="pinForm" novalidate><h2>الرقم السري</h2><div class="field"><label for="pOld">الحالي</label><input type="password" id="pOld" class="ltr" inputmode="numeric" maxlength="8"></div>'
+      + '<div class="two"><div class="field"><label for="pNew">الجديد (6 إلى 8 أرقام)</label><input type="password" id="pNew" class="ltr" inputmode="numeric" maxlength="8"></div>'
+      + '<div class="field"><label for="pNew2">تأكيد الجديد</label><input type="password" id="pNew2" class="ltr" inputmode="numeric" maxlength="8"></div></div>'
+      + '<button class="btn" type="submit">غيّر الرقم السري</button></form>');
+    $('#settingsBody').innerHTML = html.join('');
+    state.allTimes = times;
+    blockKind();
+  }
+
+  function fieldText(id, label, value) {
+    return '<div class="field"><label for="' + id + '">' + label + '</label><input type="text" id="' + id + '" value="' + U.esc(value || '') + '"></div>';
+  }
+  function slotRow(time, cap) {
+    return '<div class="slot-row"><input type="time" aria-label="وقت الخانة" data-t value="' + (time || '') + '">'
+      + '<input type="text" inputmode="numeric" aria-label="السعة" data-c min="0" value="' + (cap === undefined ? 1 : cap) + '">'
+      + '<button type="button" class="icon-btn" data-delrow aria-label="حذف الخانة">×</button></div>';
+  }
+  function blockKind() {
+    var k = $('#bKind') && $('#bKind').value;
+    if (!k) return;
+    $('#bTimeF').hidden = k === 'close-day' || k === 'set-cap';
+    $('#bCapF').hidden = k === 'close-day' || k === 'close-slot';
+  }
+
+  function saveSettings(form, settings) {
+    var b = $('button[type=submit]', form);
+    U.busy(b, true);
+    authed('saveSettings', { settings: settings }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انحفظ'); })
+      .catch(function (err) { U.busy(b, false); fail(err); });
+  }
+
+  $('#settingsBody').addEventListener('change', function (e) {
+    if (e.target.id === 'bKind') blockKind();
+    if (e.target.name === 'dmode') $('#dValLbl').textContent = e.target.value === 'percent' ? 'النسبة %' : 'المبلغ (ريال)';
+  });
+
+  $('#settingsBody').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    if (f.id === 'shopForm') {
+      saveSettings(f, { shop_name: $('#sName').value, tagline: $('#sTag').value, whatsapp_number: $('#sWa').value, owner_email: $('#sEmail').value,
+        map_url: $('#sMap').value, accepting: $('#sOpen').checked ? 'yes' : 'no', closed_message: $('#sClosed').value });
+    } else if (f.id === 'depForm') {
+      saveSettings(f, { deposit_mode: $('input[name=dmode]:checked').value, deposit_value: $('#dVal').value, hold_minutes: $('#dHold').value, payment_info: $('#dInfo').value });
+    } else if (f.id === 'ruleForm') {
+      saveSettings(f, { lead_minutes: $('#rLead').value, days_ahead: $('#rDays').value });
+    } else if (f.id === 'blockForm') {
+      var k = $('#bKind').value;
+      var block = { date: $('#bDate').value, kind: k.indexOf('close') === 0 ? 'close' : 'set', note: $('#bNote').value };
+      if (k === 'close-slot' || k === 'set-slot') block.time = $('#bTime').value;
+      if (k === 'set-slot' || k === 'set-cap') block.capacity = $('#bCap').value;
+      if ((k === 'close-slot' || k === 'set-slot') && !block.time) { U.toast('اختر الوقت'); return; }
+      authed('saveBlock', { block: block }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انضاف التعديل'); }).catch(fail);
+    } else if (f.id === 'carForm') {
+      if (!$('#cName').value.trim()) { $('#cName').focus(); return; }
+      authed('saveCar', { name: $('#cName').value, category: $('#cCat').value }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انضافت السيارة'); }).catch(fail);
+    } else if (f.id === 'pinForm') {
+      var p1 = U.latinDigits($('#pNew').value);
+      if (p1 !== U.latinDigits($('#pNew2').value)) { U.toast('الرقمين الجديدين مو متطابقين'); return; }
+      authed('changePin', { old_pin: U.latinDigits($('#pOld').value), new_pin: p1, device: U.store.get('dev') || '' }).then(function (r) {
+        state.token = r.token; saveToken(r.token); f.reset(); U.toast('تغيّر الرقم السري');
+      }).catch(fail);
+    } else if (f.id === 'svcForm') {
+      saveService(f);
+    }
+  });
+
+  $('#settingsBody').addEventListener('click', function (e) {
+    var t = e.target;
+    var day = t.closest('[data-wd]');
+    if (t.closest('[data-addrow]')) { $('[data-rows]', day).insertAdjacentHTML('beforeend', slotRow('', 1)); $('[data-rows] .slot-row:last-child [data-t]', day).focus(); return; }
+    if (t.closest('[data-delrow]')) { t.closest('.slot-row').remove(); return; }
+    if (t.closest('[data-saveday]')) {
+      var slots = $$('.slot-row', day).map(function (r) { return { time: $('[data-t]', r).value, capacity: $('[data-c]', r).value }; }).filter(function (x) { return x.time; });
+      var b = t.closest('[data-saveday]');
+      U.busy(b, true);
+      authed('saveDay', { weekday: Number(day.getAttribute('data-wd')), slots: slots, cap: $('[data-cap]', day).value }).then(function (cfg) {
+        setConfig(cfg); renderSettings(); U.toast('انحفظ جدول ' + cfg.week[Number(day.getAttribute('data-wd'))].label);
+      }).catch(function (err) { U.busy(b, false); fail(err); });
+      return;
+    }
+    var del = t.closest('[data-delblock]');
+    if (del && del.getAttribute('data-sure') !== '1') { del.setAttribute('data-sure', '1'); del.textContent = 'متأكد؟'; return; }
+    if (del) { authed('deleteBlock', { id: del.getAttribute('data-delblock') }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انحذف التعديل'); }).catch(fail); return; }
+    var dc = t.closest('[data-delcar]');
+    if (dc && dc.getAttribute('data-sure') !== '1') { dc.setAttribute('data-sure', '1'); dc.textContent = '؟'; dc.setAttribute('aria-label', 'متأكد من حذف ' + dc.getAttribute('data-delcar') + '؟ اضغط مرة ثانية'); U.toast('اضغط مرة ثانية لحذف ' + dc.getAttribute('data-delcar')); return; }
+    if (dc) { authed('deleteCar', { name: dc.getAttribute('data-delcar') }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انحذفت السيارة'); }).catch(fail); return; }
+    var se = t.closest('[data-svcedit]');
+    if (se) { serviceEditor(se.getAttribute('data-svcedit')); return; }
+    if (t.closest('[data-svcclose]')) { $('#svcEditor').innerHTML = ''; return; }
+    var sd = t.closest('[data-svcdel]');
+    if (sd) {
+      if (sd.getAttribute('data-sure') !== '1') { sd.setAttribute('data-sure', '1'); sd.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
+      authed('deleteService', { id: sd.getAttribute('data-svcdel') }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انحذفت الخدمة'); }).catch(fail);
+    }
+  });
+
+  function serviceEditor(id) {
+    var x = state.cfg.services.find(function (s) { return s.id === id; }) || { id: '', category: '', name: '', option: '', price_from: '', price_to: '', weight: 1, slot_times: [], cars: [], visible: true };
+    var times = state.allTimes || [];
+    $('#svcEditor').innerHTML = '<form class="editor" id="svcForm" novalidate data-id="' + x.id + '"><h3>' + (x.id ? 'تعديل خدمة' : 'خدمة جديدة') + '</h3>'
+      + '<div class="field"><label for="vCat">القسم</label><input type="text" id="vCat" list="catList" value="' + U.esc(x.category) + '"></div>'
+      + '<div class="two">' + fieldText('vName', 'الخدمة', x.name) + fieldText('vOpt', 'الخيار (اختياري)', x.option) + '</div>'
+      + '<div class="two"><div class="field"><label for="vFrom">السعر من</label><input type="text" inputmode="decimal" id="vFrom" min="0" value="' + x.price_from + '"></div>'
+      + '<div class="field"><label for="vTo">السعر إلى</label><input type="text" inputmode="decimal" id="vTo" min="0" value="' + x.price_to + '"></div></div>'
+      + '<div class="field"><label for="vW">الوزن من حد اليوم</label><input type="text" inputmode="numeric" id="vW" min="1" max="10" value="' + x.weight + '"><span class="hint">1 = سيارة عادية. الشغل الكبير خله 2 أو أكثر.</span></div>'
+      + '<fieldset class="field"><legend>تنحجز فقط في هذي الخانات <span class="muted">(بدون اختيار = كل الخانات)</span></legend><div class="chips">' + times.map(function (t) {
+        return '<label class="chip"><input type="checkbox" name="vt" value="' + t + '"' + (x.slot_times.indexOf(t) >= 0 ? ' checked' : '') + '> ' + U.timeLabel(t) + '</label>';
+      }).join('') + '</div></fieldset>'
+      + '<fieldset class="field"><legend>السيارات <span class="muted">(بدون اختيار = كل السيارات)</span></legend><div class="chips">' + state.cfg.cars.map(function (c) {
+        return '<label class="chip"><input type="checkbox" name="vc" value="' + U.esc(c.name) + '"' + (x.cars.indexOf(c.name) >= 0 ? ' checked' : '') + '> ' + U.esc(c.name) + '</label>';
+      }).join('') + '</div></fieldset>'
+      + '<label class="switch" for="vVis"><span>ظاهرة للزبائن</span><input type="checkbox" id="vVis"' + (x.visible ? ' checked' : '') + '></label>'
+      + '<div class="row"><button class="btn" type="submit">حفظ الخدمة</button><button type="button" class="btn ghost" data-svcclose>إغلاق</button>'
+      + (x.id ? '<button type="button" class="btn danger" data-svcdel="' + x.id + '">حذف</button>' : '') + '</div></form>';
+    $('#vCat').focus();
+    $('#svcEditor').scrollIntoView({ block: 'start' });
+  }
+
+  function saveService(f) {
+    var body = {
+      id: f.getAttribute('data-id'), category: $('#vCat').value, name: $('#vName').value, option: $('#vOpt').value,
+      price_from: $('#vFrom').value, price_to: $('#vTo').value, weight: $('#vW').value,
+      slot_times: $$('input[name=vt]:checked', f).map(function (i) { return i.value; }),
+      cars: $$('input[name=vc]:checked', f).map(function (i) { return i.value; }), visible: $('#vVis').checked,
+    };
+    authed('saveService', { service: body }).then(function (cfg) { setConfig(cfg); renderSettings(); U.toast('انحفظت الخدمة'); }).catch(fail);
+  }
+
+  /* background refresh of the schedule (never while editing) */
+  setInterval(function () {
+    if (state.token && !$('#app').hidden && document.visibilityState === 'visible' && state.tab === 'schedule'
+      && !state.editing && $('#manualBox').hidden && $('#sheet').hidden) loadSchedule();
+  }, 60000);
+
+  if (state.token) start(); else showLogin('');
+})();
+</script>
+</body>
+</html>
